@@ -6,7 +6,7 @@ An interactive UK choropleth map and price-history chart, built with **React + D
 
 > Hover or tap any region to see how its average property price has changed since 2015. Click to lock the selection.
 
-![Demo](demo.gif)
+![Demo](demo2.gif)
 
 ## The story in the data
 
