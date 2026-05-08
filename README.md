@@ -2,6 +2,8 @@
 
 An interactive UK choropleth map and price-history chart, built with **React + D3** and real **HM Land Registry / ONS House Price Index** data. Modelled on the kind of editorial graphic you'd see in the FT, BBC or Guardian.
 
+**🔗 Live demo:** [uk-house-prices-by-region.vercel.app](https://uk-house-prices-by-region.vercel.app/)
+
 > Hover or tap any region to see how its average property price has changed since 2015. Click to lock the selection.
 
 ![Demo](demo.gif)
