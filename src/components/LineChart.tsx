@@ -9,8 +9,21 @@ interface Props {
 }
 
 const WIDTH = 600;
-const HEIGHT = 360;
-const M = { top: 20, right: 20, bottom: 32, left: 64 };
+const HEIGHT = 380;
+const M = { top: 56, right: 20, bottom: 32, left: 64 };
+
+// Fractional year = year + (month-1)/12
+interface Event {
+  year: number;
+  label: string;
+  detail: string;
+}
+
+const EVENTS: Event[] = [
+  { year: 2016 + 5 / 12,  label: "Brexit vote",     detail: "23 Jun 2016" },
+  { year: 2020 + 2 / 12,  label: "COVID lockdown",  detail: "23 Mar 2020" },
+  { year: 2022 + 8 / 12,  label: "Mini-budget",     detail: "23 Sep 2022" },
+];
 
 export function LineChart({ regionCode }: Props) {
   const data = PRICES[regionCode] ?? PRICES.UK;
@@ -67,6 +80,43 @@ export function LineChart({ regionCode }: Props) {
             {t}
           </text>
         ))}
+
+        {EVENTS.filter((e) => e.year >= xMin && e.year <= xMax).map((e) => {
+          const cx = x(e.year);
+          const labelY = M.top - 38;
+          return (
+            <g key={e.label} className="annotation">
+              <line
+                x1={cx}
+                x2={cx}
+                y1={M.top - 4}
+                y2={HEIGHT - M.bottom}
+                stroke="#999"
+                strokeWidth={1}
+                strokeDasharray="3 3"
+              />
+              <text
+                x={cx}
+                y={labelY}
+                fontSize="11"
+                textAnchor="middle"
+                fill="#444"
+                style={{ fontWeight: 600 }}
+              >
+                {e.label}
+              </text>
+              <text
+                x={cx}
+                y={labelY + 12}
+                fontSize="10"
+                textAnchor="middle"
+                fill="var(--muted)"
+              >
+                {e.detail}
+              </text>
+            </g>
+          );
+        })}
 
         {path && (
           <path

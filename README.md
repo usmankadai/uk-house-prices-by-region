@@ -16,6 +16,24 @@ Once the real ONS figures were wired in, the headline became clear:
 - **West Midlands grew fastest** at **+60.7%**, from £138k to £222k
 - The 2022 peak and 2023 dip from the post-mini-budget correction is visible in every region
 
+To make those moments legible, the line chart is annotated with three editorial markers — the **Brexit vote (Jun 2016)**, the **COVID lockdown (Mar 2020)** and the **mini-budget (Sep 2022)** — so the *why* sits next to the *what*.
+
+And to make "find your area" mean something, readers can **enter their postcode** to jump straight to their region. The lookup is powered by [postcodes.io](https://postcodes.io) and maps the response (e.g. *"Country: Scotland"*, *"Region: London"*) to the corresponding ONS region.
+
+## How it's structured
+
+The page opens with a **scroll-driven story** — five short steps that walk the reader through the headline findings, with the map and chart sticky on the right and updating as each step enters the viewport. The last step is the hand-over: the postcode lookup appears, and the reader takes over.
+
+Scroll position is wired to graphic state via a single `IntersectionObserver` (no library — about 15 lines of code in `App.tsx`). The active region is computed from three sources of truth, in priority order:
+
+1. What the user is hovering on the map (transient)
+2. What the user has clicked or entered as a postcode (locked, but cleared when a new step arrives)
+3. The current story step's region (the default)
+
+This means the narrative always re-takes control as the reader scrolls — but they can poke at the map at any time without breaking the flow.
+
+On screens narrower than 900px, the scrollytelling collapses to a vertically stacked reading experience with the graphic at the top, because horizontal scrollytelling is hostile on mobile.
+
 ## Run it
 
 ```bash
@@ -84,13 +102,12 @@ scripts/
 
 What I'd build next if this were a real product:
 
-- **Smooth transitions** when switching regions (`d3-interpolate-path` or `react-spring`) — currently the line snaps
-- **Editorial annotations** on the line chart for the Brexit vote, COVID lockdown and the 2022 mini-budget — turns a chart into a story
-- **Postcode lookup** so users can find their own region (postcodes.io)
+- **Smooth transitions** when switching regions (`d3-interpolate-path` or `react-spring`) — currently the line snaps between states, which is most visible during the scrollytelling
 - **Compare two regions** on the same chart
-- **Scrollytelling intro** that walks through the key findings before handing over to the interactive view
+- **More chapters** — the current story is a 5-step intro; a longer-form piece could explore individual cities, property types, or affordability vs wages
 
 ## Data sources
 
 - [HM Land Registry UK House Price Index](https://landregistry.data.gov.uk/app/ukhpi) — average prices by region, monthly
 - [martinjc/UK-GeoJSON](https://github.com/martinjc/UK-GeoJSON) — UK Electoral Region TopoJSON
+- [postcodes.io](https://postcodes.io) — free UK postcode lookup API
