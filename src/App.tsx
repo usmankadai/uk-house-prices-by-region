@@ -7,10 +7,17 @@ interface Step {
   region: string;
   title: string;
   body: string;
+  isIntro?: boolean;
   isHandover?: boolean;
 }
 
 const STORY: Step[] = [
+  {
+    region: "UK",
+    title: "UK House Prices: Find Your Area",
+    body: "How average property prices have changed by region since 2015. Scroll to explore — then look up your postcode.",
+    isIntro: true,
+  },
   {
     region: "UK",
     title: "A regional story",
@@ -69,14 +76,6 @@ export default function App() {
 
   return (
     <div className="app">
-      <header>
-        <h1>UK House Prices: Find Your Area</h1>
-        <p className="lede">
-          Average property price by region since 2015. Scroll to read the
-          story, then look up your area.
-        </p>
-      </header>
-
       <section className="scrolly" aria-label="Scroll-driven story">
         <div className="scrolly__steps">
           {STORY.map((s, i) => (
@@ -88,11 +87,15 @@ export default function App() {
               data-step={i}
               className={`step ${step === i ? "is-active" : ""}`}
             >
-              <h2>{s.title}</h2>
-              <p>{s.body}</p>
-              {s.isHandover && (
-                <PostcodeSearch onResolve={(code) => setUserLocked(code)} />
-              )}
+              <div
+                className={`step__card ${s.isIntro ? "step__card--intro" : ""}`}
+              >
+                {s.isIntro ? <h1>{s.title}</h1> : <h2>{s.title}</h2>}
+                <p>{s.body}</p>
+                {s.isHandover && (
+                  <PostcodeSearch onResolve={(code) => setUserLocked(code)} />
+                )}
+              </div>
             </article>
           ))}
         </div>

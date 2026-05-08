@@ -1,8 +1,11 @@
+import { useMemo } from "react";
 import { scaleLinear } from "d3-scale";
 import { line } from "d3-shape";
 import { extent, max } from "d3-array";
-import { PRICES, REGION_NAMES, pctChangeSince2015 } from "../data/prices";
+import { PRICES, REGION_NAMES } from "../data/prices";
+import type { PricePoint } from "../data/prices";
 import { gbp, pct, yearOf } from "../utils/format";
+import { useTween } from "../hooks/useTween";
 
 interface Props {
   regionCode: string;
@@ -12,7 +15,6 @@ const WIDTH = 600;
 const HEIGHT = 380;
 const M = { top: 56, right: 20, bottom: 32, left: 64 };
 
-// Fractional year = year + (month-1)/12
 interface Event {
   year: number;
   label: string;
@@ -20,19 +22,37 @@ interface Event {
 }
 
 const EVENTS: Event[] = [
-  { year: 2016 + 5 / 12,  label: "Brexit vote",     detail: "23 Jun 2016" },
-  { year: 2020 + 2 / 12,  label: "COVID lockdown",  detail: "23 Mar 2020" },
-  { year: 2022 + 8 / 12,  label: "Mini-budget",     detail: "23 Sep 2022" },
+  { year: 2016 + 5 / 12, label: "Brexit vote",    detail: "23 Jun 2016" },
+  { year: 2020 + 2 / 12, label: "COVID lockdown", detail: "23 Mar 2020" },
+  { year: 2022 + 8 / 12, label: "Mini-budget",    detail: "23 Sep 2022" },
 ];
 
+// Tween between two equal-length price series by interpolating each price.
+// If lengths differ, snap (shouldn't happen with our dataset).
+function interpolateSeries(
+  from: PricePoint[],
+  to: PricePoint[],
+  t: number
+): PricePoint[] {
+  if (from.length !== to.length) return to;
+  return to.map((d, i) => ({
+    date: d.date,
+    price: from[i].price + (d.price - from[i].price) * t,
+  }));
+}
+
 export function LineChart({ regionCode }: Props) {
-  const data = PRICES[regionCode] ?? PRICES.UK;
+  const target = useMemo(() => PRICES[regionCode] ?? PRICES.UK, [regionCode]);
+  const data = useTween(target, interpolateSeries, 600);
+
   const name = REGION_NAMES[regionCode] ?? regionCode;
-  const change = pctChangeSince2015(regionCode);
+  const headline = data[data.length - 1].price;
+  const start = data[0].price;
+  const change = ((headline - start) / start) * 100;
 
   const [yMin = 0, yMax = 0] = extent(data, (d) => d.price);
-  const xMax = max(data, (d) => yearOf(d.date)) ?? 2024;
-  const xMin = data[0] ? yearOf(data[0].date) : 2015;
+  const xMax = max(target, (d) => yearOf(d.date)) ?? 2024;
+  const xMin = yearOf(target[0].date);
 
   const x = scaleLinear()
     .domain([xMin, xMax])
@@ -42,19 +62,22 @@ export function LineChart({ regionCode }: Props) {
     .domain([yMin * 0.95, yMax * 1.05])
     .range([HEIGHT - M.bottom, M.top]);
 
-  const path = line<{ date: string; price: number }>()
+  const path = line<PricePoint>()
     .x((d) => x(yearOf(d.date)))
     .y((d) => y(d.price))(data);
 
   const yTicks = y.ticks(5);
-  const xTicks = x.ticks(Math.min(data.length, 8));
+  const xTicks = x.ticks(Math.min(target.length, 8));
 
   return (
     <div className="panel">
       <h2>{name}</h2>
-      <p style={{ margin: "0 0 .75rem", fontSize: "1.1rem" }}>
-        <strong>{gbp(data[data.length - 1].price)}</strong>
-        <span style={{ color: change >= 0 ? "#1a7f3c" : "var(--accent)", marginLeft: ".5rem" }}>
+      <p className="headline">
+        <strong>{gbp(headline)}</strong>
+        <span
+          className="headline__change"
+          style={{ color: change >= 0 ? "#1a7f3c" : "var(--accent)" }}
+        >
           {pct(change)} since 2015
         </span>
       </p>
@@ -85,7 +108,7 @@ export function LineChart({ regionCode }: Props) {
           const cx = x(e.year);
           const labelY = M.top - 38;
           return (
-            <g key={e.label} className="annotation">
+            <g key={e.label}>
               <line
                 x1={cx}
                 x2={cx}

@@ -1,12 +1,42 @@
+@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap");
+
 :root {
   --bg: #fafaf7;
   --fg: #1a1a1a;
   --muted: #666;
   --accent: #c8102e;
   --grid: #e5e5e0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-family: var(--sans);
   color: var(--fg);
   background: var(--bg);
+}
+
+.step h1,
+.step h2 {
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.headline {
+  margin: 0 0 .5rem;
+  font-family: var(--serif);
+  display: flex;
+  align-items: baseline;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+.headline strong {
+  font-size: clamp(1.6rem, 3.2vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.headline__change {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: .85rem;
 }
 
 * { box-sizing: border-box; }
@@ -15,91 +45,140 @@ body { margin: 0; }
 .app {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 2rem 1.25rem;
+  padding: 0 1.25rem 2rem;
 }
 
-.app header h1 {
-  font-size: clamp(1.5rem, 3vw, 2.25rem);
-  margin: 0 0 .25rem;
-  letter-spacing: -0.02em;
-}
-.app header p,
-.app header .lede {
-  color: var(--muted);
-  margin: 0 0 1.25rem;
-  max-width: 60ch;
-}
-
-/* Scrollytelling */
+/* Overlay scrollytelling — text rides as cards over a full-width sticky graphic */
 .scrolly {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 3rem;
-  align-items: start;
+  grid-template-columns: 1fr;
   margin-top: 1rem;
 }
-
+.scrolly__graphic,
 .scrolly__steps {
-  display: flex;
-  flex-direction: column;
-}
-
-.step {
-  min-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  opacity: 0.3;
-  transition: opacity 350ms ease;
-  padding: 2rem 0;
-}
-.step.is-active { opacity: 1; }
-.step h2 {
-  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
-  margin: 0 0 .75rem;
-  letter-spacing: -0.01em;
-}
-.step p {
-  font-size: 1.05rem;
-  line-height: 1.6;
-  max-width: 38ch;
-  margin: 0 0 1rem;
+  grid-column: 1;
+  grid-row: 1;
 }
 
 .scrolly__graphic {
   position: sticky;
-  top: 1.5rem;
-  align-self: start;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  z-index: 0;
 }
 .scrolly__graphic-inner {
   display: grid;
-  grid-template-rows: auto auto;
-  gap: .5rem;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 2.5rem;
   width: 100%;
+  align-items: center;
 }
 .scrolly__graphic-inner .panel { min-width: 0; margin: 0; }
-.scrolly__graphic-inner .panel h2 { margin-bottom: .25rem; }
-.scrolly__graphic-inner .panel:first-child svg { max-height: 32vh; }
-.scrolly__graphic-inner .panel:last-child svg { max-height: 36vh; }
 .scrolly__graphic-inner .panel:first-child p { display: none; }
 .scrolly__graphic-inner .panel:first-child h2 { display: none; }
+.scrolly__graphic-inner .panel:first-child svg { max-height: 78vh; }
+.scrolly__graphic-inner .panel:last-child svg { max-height: 60vh; }
 
-/* Mobile: drop the scrollytelling — show graphic at top, steps as plain prose */
+.scrolly__steps {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.step {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.step__card {
+  max-width: 360px;
+  background: rgba(250, 250, 247, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--grid);
+  border-radius: 6px;
+  padding: 1.5rem 1.75rem;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 350ms ease, transform 350ms ease;
+  pointer-events: auto;
+}
+.step.is-active .step__card {
+  opacity: 1;
+  transform: translateY(0);
+}
+.step h2 {
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+  margin: 0 0 .75rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.step h1 {
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  margin: 0 0 1rem;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.step__card--intro {
+  max-width: 420px;
+}
+.step__card--intro p {
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+.step p {
+  font-size: 1rem;
+  line-height: 1.55;
+  margin: 0 0 1rem;
+}
+
+/* Mobile: drop the overlay — show graphic at top, steps as plain prose */
 @media (max-width: 900px) {
   .scrolly {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
+    grid-template-rows: auto auto;
   }
+  .scrolly__graphic { grid-row: 1; grid-column: 1; }
+  .scrolly__steps { grid-row: 2; grid-column: 1; }
   .scrolly__graphic {
     position: relative;
     top: auto;
     height: auto;
-    order: -1;
+    z-index: auto;
+  }
+  .scrolly__graphic-inner {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .scrolly__graphic-inner .panel:first-child svg,
+  .scrolly__graphic-inner .panel:last-child svg {
+    max-height: 50vh;
+  }
+  .scrolly__steps {
+    position: relative;
+    z-index: auto;
+    pointer-events: auto;
   }
   .step {
     min-height: auto;
-    opacity: 1;
+    pointer-events: auto;
     padding: 1rem 0;
+    border-top: 1px solid var(--grid);
+  }
+  .step:first-child { border-top: 0; }
+  .step__card {
+    max-width: none;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    opacity: 1;
+    transform: none;
   }
 }
 
