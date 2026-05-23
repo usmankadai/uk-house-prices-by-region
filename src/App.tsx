@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Map } from "./components/Map";
 import { LineChart } from "./components/LineChart";
 import { PostcodeSearch } from "./components/PostcodeSearch";
+import { VapiButton } from "./components/VapiButton";
 
 interface Step {
   region: string;
@@ -101,13 +102,16 @@ export default function App() {
         </div>
 
         <div className="scrolly__graphic" aria-hidden={false}>
-          <div className="scrolly__graphic-inner">
+          <div className="scrolly__graphic-inner" style={{ position: "relative" }}>
             <Map
               active={active}
               onHover={setHovered}
               onClick={setUserLocked}
             />
             <LineChart regionCode={active} />
+            <div className="vapi-wrapper">
+              <VapiButton step={step} story={STORY} />
+            </div>
           </div>
         </div>
       </section>

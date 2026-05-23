@@ -1,10 +1,10 @@
 # UK House Prices: Find Your Area
 
-An interactive UK choropleth map and price-history chart, built with **React + D3** and real **HM Land Registry / ONS House Price Index** data. Modelled on the kind of editorial graphic you'd see in the FT, BBC or Guardian.
+An interactive UK choropleth map and price-history chart, built with **React + D3** and real **HM Land Registry / ONS House Price Index** data. Modelled on the kind of editorial graphic you'd see in the FT, BBC or Guardian — with an AI voice narrator powered by [VAPI](https://vapi.ai).
 
 **🔗 Live demo:** [uk-house-prices-by-region.vercel.app](https://uk-house-prices-by-region.vercel.app/)
 
-> Hover or tap any region to see how its average property price has changed since 2015. Click to lock the selection.
+> Hover or tap any region to see how its average property price has changed since 2015. Hit **Start Tour** to have an AI analyst narrate the story as you scroll — then ask it about your own area by voice.
 
 ![Demo](demo2.gif)
 
@@ -24,6 +24,8 @@ And to make "find your area" mean something, readers can **enter their postcode*
 
 The page opens with a **scroll-driven story** — five short steps that walk the reader through the headline findings, with the map and chart sticky on the right and updating as each step enters the viewport. The last step is the hand-over: the postcode lookup appears, and the reader takes over.
 
+A **VAPI voice assistant** runs alongside the scrollytelling. Clicking *Start Tour* opens a live voice session; as each slide scrolls into view, the AI is sent a topic prompt and explains it in its own words — not a pre-written script, but real-time LLM narration grounded in the actual ONS data. An *Auto-scroll* toggle advances the slides automatically once the AI finishes speaking each one. At any point the reader can hit *Ask* to interrupt and ask a question by voice, or speak their postcode at the final slide for a personalised regional breakdown.
+
 Scroll position is wired to graphic state via a single `IntersectionObserver` (no library — about 15 lines of code in `App.tsx`). The active region is computed from three sources of truth, in priority order:
 
 1. What the user is hovering on the map (transient)
@@ -39,8 +41,12 @@ On screens narrower than 900px, the scrollytelling collapses to a vertically sta
 ```bash
 nvm use 22       # or any Node ≥ 18
 npm install
+cp .env.example .env
+# Add your VAPI public key to .env (get one free at https://dashboard.vapi.ai)
 npm run dev
 ```
+
+The app runs without the VAPI key — the voice tour button simply won't appear.
 
 ## Architecture
 
@@ -74,6 +80,7 @@ src/
   components/
     Map.tsx                  d3-geo + topojson choropleth
     LineChart.tsx            d3-scale + d3-shape line chart
+    VapiButton.tsx           AI voice narrator + auto-scroll controls
   data/
     prices.ts                Re-exports the generated data
     prices.generated.ts      Auto-generated from the Land Registry API
@@ -97,6 +104,7 @@ scripts/
 - **Vite + React 18 + TypeScript** (strict mode)
 - **d3-scale, d3-shape, d3-array, d3-geo, d3-scale-chromatic** (modular, tree-shakeable)
 - **topojson-client** for decoding the boundary file
+- **@vapi-ai/web** for real-time voice AI (GPT-4o-mini + Deepgram STT + VAPI TTS)
 
 ## Stretch goals
 

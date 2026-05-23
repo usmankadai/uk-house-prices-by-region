@@ -300,3 +300,87 @@ footer {
   font-size: .85rem;
 }
 footer a { color: var(--muted); }
+
+/* VAPI voice button */
+.vapi-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .5rem .9rem;
+  background: var(--fg);
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 600;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: background 200ms, transform 150ms, box-shadow 200ms;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  white-space: nowrap;
+}
+.vapi-btn:hover:not(:disabled) {
+  background: #000;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+.vapi-btn--active {
+  background: var(--accent);
+}
+.vapi-btn--active:hover {
+  background: #a00020 !important;
+}
+.vapi-btn--connecting {
+  opacity: 0.7;
+  cursor: wait;
+}
+.vapi-btn__icon {
+  display: flex;
+  align-items: center;
+}
+.vapi-btn--active .vapi-btn__icon {
+  animation: vapi-pulse 1.2s ease-in-out infinite;
+}
+@keyframes vapi-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.9); }
+}
+
+.vapi-controls {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+}
+
+.vapi-btn--ask,
+.vapi-btn--autoscroll {
+  background: #fff;
+  color: var(--fg);
+  border: 1.5px solid var(--grid);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.vapi-btn--ask:hover,
+.vapi-btn--autoscroll:hover {
+  background: #f5f5f2 !important;
+  transform: translateY(-1px);
+}
+.vapi-btn--autoscroll-on {
+  background: #eef6ee !important;
+  color: #2a7a2a !important;
+  border-color: #b0d9b0 !important;
+}
+
+.vapi-wrapper {
+  position: absolute;
+  bottom: 1rem;
+  right: 0;
+  z-index: 2;
+}
+@media (max-width: 900px) {
+  .vapi-wrapper {
+    position: static;
+    margin: 1rem 0 0;
+    display: flex;
+    justify-content: flex-end;
+  }
+}
